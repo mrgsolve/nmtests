@@ -3,6 +3,15 @@
 #' output: github_document
 #' ---
 
+#' # Intro
+#' 
+#' This vignette added to support this issue on github
+#' https://github.com/metrumresearchgroup/mrgsolve/issues/1395
+#' 
+#' In the model, we have bioavailabilty set according to a model parameter
+#' 
+#' 
+
 #+ message = FALSE
 library(mrgsolve)
 library(dplyr)
@@ -60,11 +69,20 @@ out <- nm_join(bb)
 head(out)
 filter(data1, EVID==1)
 
-#' The bioavailability pattern is reduced, full, full, reduced
+#' # How does NONMEM and mrgsolve handle time-varying F
+
+#' The NONMEM bioavailability pattern is reduced, full, full, reduced
 ggplot(out, aes(TIME, GUT)) + geom_line()
+
+#' We get the same result with mrgsolve
+ggplot(as.data.frame(outt), aes(TIME, A1)) + geom_line()
+
+#' # Overlay concentration time profile
 
 #' Time varying clearance is also captured as nocb
 ggplot(out, aes(TIME, CP)) + 
   geom_vline(xintercept = c(90, 100), lty = 2) + 
   geom_line(lwd = 3, color = "lightgrey") + 
-  geom_line(data = as.data.frame(outt), aes(TIME, CP), lwd = 0.5, color = "red3")
+  geom_line(data = as.data.frame(outt), aes(TIME, CP), lwd = 0.5, color = "red3") + 
+  labs(subtitle = "Grey: NONMEM, Red: mrgsolve")
+

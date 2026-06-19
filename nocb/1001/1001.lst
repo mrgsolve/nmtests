@@ -1,4 +1,4 @@
-Fri 19 Jun 2026 12:44:51 PM EDT
+Fri 19 Jun 2026 12:51:07 PM EDT
 $PROB RUN# 101
 
 $INPUT C NUM ID TIME EVID AMT CMT II ADDL RATE DOSE FCL DV
@@ -189,7 +189,7 @@ SEED   1 RESET TO INITIAL: YES
     SEED1:    1234039007   SEED2:             0
  Elapsed simulation  time in seconds:     0.00
  ESTIMATION STEP OMITTED:                 YES
- Elapsed finaloutput time in seconds:     0.01
- #CPUT: Total CPU Time in Seconds,        0.106
+ Elapsed finaloutput time in seconds:     0.02
+ #CPUT: Total CPU Time in Seconds,        0.115
 Stop Time:
-Fri 19 Jun 2026 12:44:54 PM EDT
+Fri 19 Jun 2026 12:51:10 PM EDT
