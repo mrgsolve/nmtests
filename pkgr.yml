@@ -1,6 +1,6 @@
 Version: 1
 
-Rpath: ${R_EXE_4_3}
+Rpath: ${R_EXE_4_5}
 
 Packages:
   - here
@@ -17,10 +17,11 @@ Packages:
   - testthat
   - spelling
   - remotes
+  - bbr
 
 Repos:
-  - mrgsolve: https://s3.amazonaws.com/mpn.metworx.dev/releases/mrgsolve/1.5.2
-  - MPN: https://mpn.metworx.com/snapshots/stable/2025-01-18
+  - mrgsolve: https://s3.amazonaws.com/mpn.metworx.dev/releases/mrgsolve/2.0.1
+  - MPN: https://mpn.metworx.com/snapshots/stable/2026-05-27
 
 
 Lockfile:
