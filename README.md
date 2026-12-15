@@ -13,6 +13,9 @@ There is another vignette testing time-varying covariates. The output is
 located in 
 [time-varying/time-varying-vignette.md](time-varying/time-varying-vignette.md).
 
+A third vignette looks at "next observation carried backward" (nocb) behavior
+for time-varying `F`, `D`, `R` and `ALAG`. The output is located in 
+[nocb/nocb.md](nocb/nocb.md).
 
 ## Results
 

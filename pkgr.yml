@@ -21,7 +21,7 @@ Packages:
 
 Repos:
   - mrgsolve: https://s3.amazonaws.com/mpn.metworx.dev/releases/mrgsolve/2.0.1
-  - MPN: https://mpn.metworx.com/snapshots/stable/2026-05-27
+  - MPN: https://mpn.metworx.com/snapshots/stable/2026-11-18
 
 
 Lockfile:

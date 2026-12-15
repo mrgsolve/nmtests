@@ -1,14 +1,16 @@
-Time-varying F and parameter
+Time-varying F, R, D, and ALAG based on data set covariate
 ================
 kyleb
-2026-06-19
+2026-12-14
 
 # Intro
 
 This vignette added to support this issue on github
 <https://github.com/metrumresearchgroup/mrgsolve/issues/1395>
 
-In the model, we have bioavailabilty set according to a model parameter
+In the model, we have bioavailabilty set according to a model parameter.
+
+The test is expanded to cover D, R, and ALAG
 
 ``` r
 library(mrgsolve)
@@ -105,7 +107,7 @@ The NONMEM bioavailability pattern is reduced, full, full, reduced
 ggplot(out, aes(TIME, GUT)) + geom_line()
 ```
 
-![](1001_files/figure-gfm/unnamed-chunk-4-1.png)<!-- -->
+![](nocb_files/figure-gfm/unnamed-chunk-4-1.png)<!-- -->
 
 We get the same result with mrgsolve
 
@@ -113,7 +115,7 @@ We get the same result with mrgsolve
 ggplot(as.data.frame(outt), aes(TIME, A1)) + geom_line()
 ```
 
-![](1001_files/figure-gfm/unnamed-chunk-5-1.png)<!-- -->
+![](nocb_files/figure-gfm/unnamed-chunk-5-1.png)<!-- -->
 
 # Overlay concentration time profile
 
@@ -127,4 +129,104 @@ ggplot(out, aes(TIME, CP)) +
   labs(subtitle = "Grey: NONMEM, Red: mrgsolve")
 ```
 
-![](1001_files/figure-gfm/unnamed-chunk-6-1.png)<!-- -->
+![](nocb_files/figure-gfm/unnamed-chunk-6-1.png)<!-- -->
+
+# Time-varying D1, R1 and ALAG1
+
+We repeat the exercise for duration (`D1`), rate (`R1`) and lag time
+(`ALAG1`). In each model, the parameter is set from a data set column
+`PAR`, which changes value at the dose records (reduced, full, full,
+reduced pattern like `DOSE` above). `D1` uses `RATE = -2` and `R1` uses
+`RATE = -1` on the dose records.
+
+Note: NONMEM re-evaluates `R1` at every record while an infusion is
+running, so `PAR` must be carried forward from the preceding dose
+(LOCF). Filling it backward from the next dose changes the rate
+mid-infusion in NONMEM and produces a spurious mismatch for `R1`.
+
+``` r
+make_data <- function(par, rate = 0) {
+  d <- bind_rows(
+    tibble(
+      C = NA_real_, ID = 1, TIME = c(0, 24, 48, 72), EVID = 1, 
+      AMT = 1000, CMT = 1, II = 0, ADDL = 0, RATE = rate, 
+      PAR = par
+    ),
+    tibble(
+      C = NA_real_, ID = 1, TIME = seq(0, 168, 0.1), EVID = 0, 
+      AMT = 0, CMT = 2, II = 0, ADDL = 0, RATE = 0
+    )
+  )
+  d <- arrange(d, TIME, EVID)
+  # carry PAR forward (LOCF) from the preceding dose; see note above
+  d <- fill(d, PAR, .direction = "downup")
+  d <- mutate(d, DV = NA_real_)
+  d <- mutate(d, NUM = row_number(), .after = 1)
+  select(d, C, NUM, ID, TIME, EVID, AMT, CMT, II, ADDL, RATE, PAR, DV)
+}
+
+scenarios <- list(
+  "1002" = list(label = "D1",    data = make_data(c(2, 10, 10, 2),   rate = -2)),
+  "1003" = list(label = "R1",    data = make_data(c(500, 100, 100, 500), rate = -1)),
+  "1004" = list(label = "ALAG1", data = make_data(c(0.5, 4, 4, 0.5)))
+)
+
+run_scenario <- function(run, x) {
+  fwrite(x$data, file = paste0("data/", run, ".csv"), na = '.', quote = FALSE)
+  mod <- mread(paste0(run, ".txt"))
+  sim <- as.data.frame(mrgsim(mod, x$data))
+  b <- read_model(here(file.path("nocb", run)))
+  submit_model(b, .mode = "local", .overwrite = TRUE)
+  nm <- nm_join(b)
+  list(sim = sim, nm = nm)
+}
+```
+
+``` r
+res <- Map(run_scenario, names(scenarios), scenarios)
+
+compare_plot <- function(run) {
+  r <- res[[run]]
+  lab <- scenarios[[run]]$label
+  ggplot(r$nm, aes(TIME, CP)) + 
+    geom_line(lwd = 3, color = "lightgrey") + 
+    geom_line(data = r$sim, aes(TIME, CP), lwd = 0.5, color = "red3") + 
+    labs(title = paste0("Time-varying ", lab), 
+         subtitle = "Grey: NONMEM, Red: mrgsolve")
+}
+```
+
+## Duration (D1)
+
+``` r
+compare_plot("1002")
+```
+
+![](nocb_files/figure-gfm/unnamed-chunk-9-1.png)<!-- -->
+
+## Rate (R1)
+
+``` r
+compare_plot("1003")
+```
+
+![](nocb_files/figure-gfm/unnamed-chunk-10-1.png)<!-- -->
+
+## Lag time (ALAG1)
+
+``` r
+compare_plot("1004")
+```
+
+![](nocb_files/figure-gfm/unnamed-chunk-11-1.png)<!-- -->
+
+## Numerical comparison
+
+Maximum absolute difference in `CP` between NONMEM and mrgsolve
+
+``` r
+vapply(res, function(r) max(abs(r$nm$CP - r$sim$CP)), numeric(1))
+```
+
+    ##      1002      1003      1004 
+    ## 0.4997775 0.4997775 0.4990764

@@ -1,0 +1,18 @@
+$PARAM THETA1 = 1, THETA2 = 20, THETA3 = 1.15, PAR = 1
+
+$PLUGIN nm-vars, autodec, semicolons
+
+$PKMODEL advan = 2
+
+$PK
+
+CL=THETA(1)*EXP(ETA(1))
+V=THETA(2)*EXP(ETA(2))
+KA=THETA(3)*EXP(ETA(3))
+
+R1 = PAR
+
+$ERROR
+CP = A(2) / (V/1000);
+
+$CAPTURE CP
